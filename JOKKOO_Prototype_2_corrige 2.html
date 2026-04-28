@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOKKOO — Connecter · Participer · Transformer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --vert: #005C2E;
+  --vert-light: #007A3D;
+  --vert-dark: #003D1E;
+  --or: #D4A017;
+  --or-soleil: #F5C842;
+  --rouge: #BF1120;
+  --noir: #080F09;
+  --sable: #F4EFE6;
+  --sable-dark: #E8E0D0;
+  --blanc: #FFFFFF;
+  --gris: #6B7280;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --nav-h: 72px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--noir);
+  color: var(--sable);
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ─── CURSOR ─── */
+#cursor { position: fixed; width: 10px; height: 10px; background: var(--or-soleil); border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform .15s ease; mix-blend-mode: difference; }
+#cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid rgba(245,200,66,.5); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all .25s ease; }
+body:has(a:hover) #cursor, body:has(button:hover) #cursor { transform: scale(2.5); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--noir); }
+::-webkit-scrollbar-thumb { background: var(--vert); border-radius: 2px; }
+
+/* ─── NAVBAR ─── */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  transition: background .4s, backdrop-filter .4s, box-shadow .4s;
+}
+#navbar.scrolled {
+  background: rgba(8,15,9,.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(212,160,23,.2);
+}
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--blanc);
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--or); }
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-family: var(--font-body);
+  font-size: .85rem;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: rgba(244,239,230,.7);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--or); transform: scaleX(0); transition: transform .3s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--blanc); }
+.nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+.nav-cta {
+  background: var(--or);
+  color: var(--noir) !important;
+  font-weight: 700 !important;
+  padding: 9px 22px;
+  border-radius: 3px;
+  transition: background .2s, transform .2s !important;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: var(--or-soleil) !important; transform: translateY(-1px); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.hamburger span { width: 24px; height: 2px; background: var(--blanc); transition: all .3s; }
+.mobile-menu {
+  display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+  background: rgba(8,15,9,.98); backdrop-filter: blur(20px);
+  padding: 32px 24px; flex-direction: column; gap: 24px; z-index: 999;
+}
+.mobile-menu a { font-size: 1.1rem; color: var(--sable); text-decoration: none; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.mobile-menu.open { display: flex; }
+
+/* ─── PAGES ─── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ─── SECTION STYLES ─── */
+section { position: relative; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+@media (max-width: 768px) { .container { padding: 0 24px; } }
+
+/* ─── REVEAL ANIMATION ─── */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+/* ─── LABELS ─── */
+.label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--or); margin-bottom: 16px;
+}
+.label::before { content: ''; width: 20px; height: 1.5px; background: var(--or); }
+
+/* ─── BUTTONS ─── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--or); color: var(--noir);
+  font-family: var(--font-body); font-size: .9rem; font-weight: 700;
+  padding: 14px 28px; border-radius: 3px; text-decoration: none;
+  border: none; cursor: pointer; transition: all .25s;
+  letter-spacing: .02em;
+}
+.btn-primary:hover { background: var(--or-soleil); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,160,23,.3); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: transparent; color: var(--blanc);
+  font-family: var(--font-body); font-size: .9rem; font-weight: 500;
+  padding: 13px 28px; border-radius: 3px; text-decoration: none;
+  border: 1.5px solid rgba(255,255,255,.3); cursor: pointer;
+  transition: all .25s; letter-spacing: .02em;
+}
+.btn-secondary:hover { border-color: var(--blanc); background: rgba(255,255,255,.08); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: transparent; color: var(--or);
+  font-family: var(--font-body); font-size: .85rem; font-weight: 600;
+  padding: 10px 0; border: none; cursor: pointer; transition: gap .2s;
+  letter-spacing: .02em; text-decoration: none;
+}
+.btn-ghost:hover { gap: 16px; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 1 — ACCUEIL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-accueil { background: var(--noir); }
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding-top: var(--nav-h);
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(0,92,46,.3) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 20% 80%, rgba(212,160,23,.08) 0%, transparent 60%);
+}
+.hero-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(244,239,230,.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.hero-content {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  width: 100%; padding: 80px 0;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,92,46,.3); border: 1px solid rgba(0,92,46,.6);
+  color: var(--or-soleil); font-size: .75rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 20px; margin-bottom: 28px;
+}
+.hero-badge::before { content: '●'; font-size: .5rem; color: var(--or); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-weight: 800; line-height: 1.08;
+  color: var(--blanc);
+  margin-bottom: 24px;
+}
+.hero-title em { font-style: normal; color: var(--or); }
+.hero-desc {
+  font-size: 1.05rem; line-height: 1.7;
+  color: rgba(244,239,230,.7);
+  max-width: 480px; margin-bottom: 40px;
+}
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 56px; }
+.hero-kpis {
+  display: flex; gap: 32px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.kpi-item { display: flex; flex-direction: column; gap: 4px; }
+.kpi-num {
+  font-family: var(--font-head);
+  font-size: 2rem; font-weight: 800;
+  color: var(--or-soleil); line-height: 1;
+}
+.kpi-label { font-size: .78rem; color: rgba(244,239,230,.5); letter-spacing: .04em; }
+
+/* Baobab Orb */
+.hero-orb-wrap {
+  position: relative; display: flex; justify-content: center; align-items: center;
+  height: 500px;
+}
+.orb-core {
+  width: 220px; height: 220px;
+  background: radial-gradient(circle at 35% 35%, rgba(0,122,61,.8) 0%, rgba(0,92,46,.4) 40%, rgba(0,61,30,.2) 70%, transparent 100%);
+  border-radius: 50%;
+  border: 1px solid rgba(0,92,46,.5);
+  box-shadow: 0 0 80px rgba(0,92,46,.3), inset 0 0 40px rgba(212,160,23,.1);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 3;
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+.orb-inner-logo {
+  font-family: var(--font-head); font-size: 1.4rem; font-weight: 800;
+  color: var(--blanc); letter-spacing: .1em;
+}
+.orb-inner-logo span { color: var(--or); }
+.orbit { position: absolute; border-radius: 50%; border: 1px solid rgba(212,160,23,.15); animation: spin linear infinite; }
+.orbit-1 { width: 310px; height: 310px; animation-duration: 18s; }
+.orbit-2 { width: 400px; height: 400px; animation-duration: 30s; animation-direction: reverse; border-color: rgba(0,92,46,.2); }
+.orbit-3 { width: 490px; height: 490px; animation-duration: 45s; border-color: rgba(244,239,230,.06); }
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.orbit-dot {
+  position: absolute; width: 8px; height: 8px;
+  background: var(--or); border-radius: 50%;
+  box-shadow: 0 0 8px var(--or);
+  top: 50%; left: -4px; transform: translateY(-50%);
+}
+.orbit-dot-sm {
+  position: absolute; width: 5px; height: 5px;
+  background: var(--vert-light); border-radius: 50%;
+  box-shadow: 0 0 6px var(--vert-light);
+  bottom: -2.5px; left: 50%; transform: translateX(-50%);
+}
+.orbit-dot-xs {
+  position: absolute; width: 4px; height: 4px;
+  background: rgba(244,239,230,.5); border-radius: 50%;
+  top: -2px; right: 30%; 
+}
+.node-label {
+  position: absolute; background: rgba(8,15,9,.85);
+  border: 1px solid rgba(212,160,23,.3); border-radius: 4px;
+  padding: 5px 10px; font-size: .7rem; font-weight: 600;
+  color: var(--or); white-space: nowrap; letter-spacing: .06em;
+}
+.nl-1 { top: 40px; right: 60px; }
+.nl-2 { bottom: 80px; right: 20px; }
+.nl-3 { bottom: 60px; left: 30px; }
+.nl-4 { top: 100px; left: 20px; }
+
+/* Problème section */
+.section-probleme {
+  background: var(--sable);
+  padding: 100px 0;
+}
+.section-probleme .label { color: var(--rouge); }
+.section-probleme .label::before { background: var(--rouge); }
+.probleme-title {
+  font-family: var(--font-head); font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 800; color: var(--noir); line-height: 1.15;
+  max-width: 600px; margin-bottom: 60px;
+}
+.probleme-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+.prob-card {
+  background: var(--blanc);
+  border-radius: 8px; padding: 36px;
+  border-top: 3px solid var(--rouge);
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+  transition: transform .3s, box-shadow .3s;
+}
+.prob-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.1); }
+.prob-icon { font-size: 2rem; margin-bottom: 16px; }
+.prob-card h3 { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--noir); margin-bottom: 12px; }
+.prob-card p { font-size: .9rem; line-height: 1.65; color: #444; }
+
+/* Solution preview */
+.section-solution-preview {
+  background: var(--vert-dark);
+  padding: 100px 0;
+  position: relative; overflow: hidden;
+}
+.section-solution-preview::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23005C2E' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.sol-preview-title {
+  font-family: var(--font-head); font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 800; color: var(--blanc); max-width: 520px; margin-bottom: 48px;
+  position: relative; z-index: 1;
+}
+.sol-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  position: relative; z-index: 1;
+}
+.sol-step {
+  padding: 28px 24px;
+  border-left: 1px solid rgba(255,255,255,.1);
+  transition: background .3s;
+}
+.sol-step:first-child { border-left: none; }
+.sol-step:hover { background: rgba(255,255,255,.04); }
+.step-num {
+  font-family: var(--font-head); font-size: 2.5rem; font-weight: 800;
+  color: rgba(212,160,23,.3); line-height: 1; margin-bottom: 12px;
+}
+.step-icon { font-size: 1.5rem; margin-bottom: 12px; }
+.step-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--blanc); margin-bottom: 8px; }
+.step-desc { font-size: .82rem; color: rgba(244,239,230,.6); line-height: 1.6; }
+
+/* CTA Section */
+.section-cta {
+  background: var(--or);
+  padding: 80px 0;
+  text-align: center;
+}
+.cta-title {
+  font-family: var(--font-head); font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 800; color: var(--noir); margin-bottom: 16px;
+}
+.cta-sub { font-size: 1.05rem; color: rgba(8,15,9,.7); margin-bottom: 36px; }
+.btn-dark {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--noir); color: var(--blanc);
+  font-family: var(--font-body); font-size: .9rem; font-weight: 700;
+  padding: 14px 32px; border-radius: 3px; text-decoration: none;
+  border: none; cursor: pointer; transition: all .25s;
+}
+.btn-dark:hover { background: var(--vert-dark); transform: translateY(-2px); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 2 — À PROPOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-apropos { background: var(--sable); }
+.apropos-hero {
+  background: var(--vert-dark);
+  padding: calc(var(--nav-h) + 80px) 0 80px;
+  position: relative; overflow: hidden;
+}
+.apropos-hero::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 60px; background: var(--sable);
+  clip-path: ellipse(60% 100% at 50% 100%);
+}
+.apropos-hero-title {
+  font-family: var(--font-head); font-size: clamp(2.4rem, 4vw, 3.5rem);
+  font-weight: 800; color: var(--blanc); line-height: 1.1; max-width: 700px;
+  margin-bottom: 20px;
+}
+.apropos-hero-sub { font-size: 1.1rem; color: rgba(244,239,230,.7); max-width: 560px; }
+
+.section-vision { padding: 100px 0; }
+.vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.vision-text {}
+.vision-card-big {
+  background: var(--noir); color: var(--sable);
+  border-radius: 12px; padding: 48px;
+  position: relative; overflow: hidden;
+}
+.vision-card-big::before {
+  content: '"'; position: absolute; top: -20px; left: 24px;
+  font-family: var(--font-head); font-size: 8rem; color: var(--or);
+  opacity: .15; line-height: 1;
+}
+.vision-quote {
+  font-family: var(--font-head); font-size: 1.3rem; font-weight: 600;
+  line-height: 1.5; color: var(--blanc); margin-bottom: 20px; position: relative; z-index: 1;
+}
+.vision-quote em { color: var(--or); font-style: normal; }
+.vision-by { font-size: .85rem; color: var(--gris); }
+.vision-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 20px; }
+.vision-desc { font-size: 1rem; line-height: 1.75; color: #4A5568; margin-bottom: 24px; }
+.stat-row { display: flex; gap: 32px; margin-top: 32px; }
+.stat-item {}
+.stat-big { font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; color: var(--vert); line-height: 1; }
+.stat-txt { font-size: .8rem; color: var(--gris); margin-top: 4px; }
+
+.section-context {
+  background: var(--noir);
+  padding: 80px 0;
+}
+.context-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); margin-bottom: 48px; }
+.context-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.ctx-item {
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px; transition: border-color .3s, background .3s;
+}
+.ctx-item:hover { border-color: var(--or); background: rgba(212,160,23,.05); }
+.ctx-num { font-family: var(--font-head); font-size: 2.4rem; font-weight: 800; color: var(--or); line-height: 1; margin-bottom: 8px; }
+.ctx-label { font-size: .85rem; color: rgba(244,239,230,.6); line-height: 1.5; }
+
+.section-equipe { padding: 100px 0; }
+.equipe-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 48px; }
+.equipe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.team-card {
+  background: var(--blanc); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06); transition: transform .3s, box-shadow .3s;
+}
+.team-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.1); }
+.team-avatar {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+}
+.avatar-ceo { background: linear-gradient(135deg, var(--vert-dark), var(--vert)); }
+.avatar-open { background: linear-gradient(135deg, #1a1a2e, #2d2d4e); }
+.team-info { padding: 24px; }
+.team-name { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--noir); margin-bottom: 4px; }
+.team-role { font-size: .8rem; color: var(--vert); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+.team-bio { font-size: .85rem; color: #666; line-height: 1.6; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 3 — LA SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-solution { background: var(--noir); }
+.solution-hero {
+  background: linear-gradient(135deg, var(--vert-dark) 0%, var(--noir) 100%);
+  padding: calc(var(--nav-h) + 80px) 0 80px;
+  position: relative; overflow: hidden;
+}
+.solution-hero-title { font-family: var(--font-head); font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 800; color: var(--blanc); margin-bottom: 20px; max-width: 700px; }
+.solution-hero-sub { font-size: 1rem; color: rgba(244,239,230,.65); max-width: 550px; line-height: 1.7; }
+
+.section-processus { padding: 100px 0; }
+.processus-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); margin-bottom: 56px; }
+.processus-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.proc-card {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px; padding: 32px 24px;
+  position: relative; transition: all .3s;
+}
+.proc-card:hover {
+  background: rgba(0,92,46,.15); border-color: var(--vert-light);
+  transform: translateY(-4px);
+}
+.proc-arrow {
+  position: absolute; right: -13px; top: 50%;
+  transform: translateY(-50%);
+  width: 26px; height: 26px; background: var(--or);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: var(--noir); font-weight: 700; z-index: 2;
+}
+.proc-card:last-child .proc-arrow { display: none; }
+.proc-step { font-family: var(--font-head); font-size: 3rem; font-weight: 800; color: rgba(212,160,23,.2); line-height: 1; margin-bottom: 12px; }
+.proc-icon { font-size: 1.6rem; margin-bottom: 16px; }
+.proc-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--blanc); margin-bottom: 8px; }
+.proc-desc { font-size: .82rem; color: rgba(244,239,230,.6); line-height: 1.6; }
+
+.section-canaux { background: var(--sable); padding: 100px 0; }
+.canaux-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 16px; }
+.canaux-sub { font-size: 1rem; color: #4A5568; margin-bottom: 48px; max-width: 500px; line-height: 1.7; }
+.canaux-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.canal-card {
+  background: var(--blanc); border-radius: 10px; padding: 28px;
+  display: flex; gap: 20px; align-items: flex-start;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05); transition: all .3s;
+  border-left: 4px solid transparent;
+}
+.canal-card:hover { border-left-color: var(--vert); transform: translateX(4px); }
+.canal-icon-wrap {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: rgba(0,92,46,.1); display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.canal-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--noir); margin-bottom: 6px; }
+.canal-desc { font-size: .85rem; color: #555; line-height: 1.6; }
+.badge-actif {
+  display: inline-block; background: rgba(0,92,46,.12);
+  color: var(--vert); font-size: .65rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 3px; margin-top: 8px;
+}
+
+.section-dashboard { background: var(--vert-dark); padding: 80px 0; }
+.dashboard-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); margin-bottom: 12px; }
+.dashboard-sub { font-size: 1rem; color: rgba(244,239,230,.65); margin-bottom: 48px; }
+.dashboard-mockup {
+  background: rgba(8,15,9,.6); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.5);
+}
+.dash-topbar {
+  background: rgba(0,92,46,.2); border-bottom: 1px solid rgba(255,255,255,.08);
+  padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+}
+.dash-dot-row { display: flex; gap: 6px; }
+.dash-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dash-dot:nth-child(1){ background: #FF5F57; }
+.dash-dot:nth-child(2){ background: #FEBC2E; }
+.dash-dot:nth-child(3){ background: #28C840; }
+.dash-tabs { display: flex; gap: 0; }
+.dash-tab {
+  padding: 5px 14px; font-size: .72rem; font-weight: 500;
+  color: rgba(244,239,230,.5); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all .2s;
+}
+.dash-tab.active { color: var(--or); border-bottom-color: var(--or); }
+.dash-body { display: grid; grid-template-columns: 200px 1fr; }
+.dash-sidebar { background: rgba(0,0,0,.2); padding: 20px; border-right: 1px solid rgba(255,255,255,.06); }
+.dash-menu-item {
+  padding: 10px 12px; border-radius: 6px; font-size: .78rem;
+  color: rgba(244,239,230,.5); cursor: pointer; margin-bottom: 4px;
+  transition: all .2s; display: flex; align-items: center; gap: 8px;
+}
+.dash-menu-item.active { background: rgba(0,92,46,.3); color: var(--blanc); }
+.dash-menu-item:hover { background: rgba(255,255,255,.05); color: var(--sable); }
+.dash-main { padding: 24px; }
+.dash-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.dash-kpi {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px; padding: 16px;
+}
+.dash-kpi-val { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--or); line-height: 1; }
+.dash-kpi-lbl { font-size: .72rem; color: rgba(244,239,230,.5); margin-top: 4px; }
+.dash-chart { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 8px; padding: 16px; }
+.dash-chart-title { font-size: .78rem; color: rgba(244,239,230,.5); margin-bottom: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.chart-bar {
+  flex: 1; background: linear-gradient(to top, var(--vert), var(--vert-light));
+  border-radius: 3px 3px 0 0; opacity: .7; transition: opacity .2s;
+  min-width: 0;
+}
+.chart-bar:hover { opacity: 1; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 4 — IMPACT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-impact { background: var(--sable); }
+.impact-hero {
+  background: var(--noir);
+  padding: calc(var(--nav-h) + 80px) 0 80px;
+}
+.impact-hero-title { font-family: var(--font-head); font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 800; color: var(--blanc); margin-bottom: 20px; }
+.impact-hero-sub { font-size: 1rem; color: rgba(244,239,230,.65); max-width: 550px; line-height: 1.7; }
+.mega-kpis { padding: 80px 0; }
+.mega-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.mega-card {
+  background: var(--blanc); border-radius: 12px; padding: 36px 28px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.07); text-align: center;
+  transition: transform .3s, box-shadow .3s;
+  border-bottom: 4px solid var(--vert);
+  position: relative; overflow: hidden;
+}
+.mega-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: linear-gradient(90deg, var(--vert), var(--or));
+}
+.mega-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,92,46,.15); }
+.mega-icon { font-size: 2.4rem; margin-bottom: 16px; }
+.mega-num { font-family: var(--font-head); font-size: 2.8rem; font-weight: 800; color: var(--vert); line-height: 1; margin-bottom: 8px; }
+.mega-lbl { font-size: .85rem; color: #666; font-weight: 500; }
+
+.section-roadmap { background: var(--vert-dark); padding: 100px 0; }
+.roadmap-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); margin-bottom: 56px; }
+.roadmap-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 0; position: relative;
+}
+.roadmap-steps::before {
+  content: ''; position: absolute; top: 32px; left: 10%; right: 10%;
+  height: 2px; background: linear-gradient(90deg, var(--or) 25%, rgba(212,160,23,.3) 100%);
+}
+.rm-step { position: relative; padding-top: 64px; padding-right: 24px; }
+.rm-dot {
+  position: absolute; top: 20px; left: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--or); box-shadow: 0 0 0 6px rgba(212,160,23,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; color: var(--noir); font-weight: 800;
+}
+.rm-dot.done { background: var(--vert-light); box-shadow: 0 0 0 6px rgba(0,122,61,.2); }
+.rm-year { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: var(--or); margin-bottom: 8px; }
+.rm-year.done { color: var(--or-soleil); }
+.rm-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--blanc); margin-bottom: 12px; }
+.rm-items { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.rm-items li { font-size: .82rem; color: rgba(244,239,230,.6); padding-left: 14px; position: relative; }
+.rm-items li::before { content: '→'; position: absolute; left: 0; color: var(--or); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 5 — PARTENAIRES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-partenaires { background: var(--blanc); }
+.partners-hero {
+  background: linear-gradient(135deg, var(--vert-dark) 0%, #002D16 100%);
+  padding: calc(var(--nav-h) + 80px) 0 80px;
+}
+.partners-hero-title { font-family: var(--font-head); font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 800; color: var(--blanc); margin-bottom: 20px; }
+.partners-hero-sub { font-size: 1rem; color: rgba(244,239,230,.7); max-width: 550px; }
+
+.section-logos { padding: 80px 0; }
+.logos-title { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; color: #333; margin-bottom: 40px; text-align: center; }
+.logos-track { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.logo-pill {
+  background: var(--sable); border: 1px solid rgba(0,0,0,.08);
+  border-radius: 8px; padding: 16px 28px;
+  font-family: var(--font-head); font-size: .9rem; font-weight: 700;
+  color: #333; transition: all .3s; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-pill:hover { background: var(--vert); color: var(--blanc); border-color: var(--vert); transform: translateY(-2px); }
+.logo-pill span { font-size: 1.2rem; }
+
+.section-partenariats { background: var(--sable); padding: 80px 0; }
+.part-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 48px; }
+.part-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.part-card {
+  background: var(--blanc); border-radius: 10px; padding: 32px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.06); transition: all .3s;
+  border-left: 4px solid var(--vert);
+}
+.part-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.1); }
+.part-type { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert); margin-bottom: 10px; }
+.part-title-card { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--noir); margin-bottom: 10px; }
+.part-desc { font-size: .88rem; color: #555; line-height: 1.65; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 6 — RESSOURCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-ressources { background: var(--sable); }
+.ressources-hero {
+  background: var(--noir);
+  padding: calc(var(--nav-h) + 80px) 0 80px;
+}
+.ress-hero-title { font-family: var(--font-head); font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 800; color: var(--blanc); margin-bottom: 20px; }
+.ress-hero-sub { font-size: 1rem; color: rgba(244,239,230,.65); max-width: 550px; }
+
+.section-articles { padding: 80px 0; }
+.articles-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 40px; }
+.articles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.article-card {
+  background: var(--blanc); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 2px 16px rgba(0,0,0,.06); transition: all .3s; cursor: pointer;
+}
+.article-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,.1); }
+.article-img {
+  height: 160px; display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+}
+.art-green { background: linear-gradient(135deg, var(--vert-dark), var(--vert)); }
+.art-gold { background: linear-gradient(135deg, #7A5800, var(--or)); }
+.art-red { background: linear-gradient(135deg, #7A0A10, var(--rouge)); }
+.article-body { padding: 24px; }
+.article-tag { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert); margin-bottom: 8px; }
+.article-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--noir); line-height: 1.4; margin-bottom: 10px; }
+.article-excerpt { font-size: .83rem; color: #666; line-height: 1.6; margin-bottom: 14px; }
+.article-date { font-size: .75rem; color: #999; }
+
+.section-docs { background: var(--noir); padding: 80px 0; }
+.docs-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); margin-bottom: 40px; }
+.docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.doc-card {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px; padding: 28px; transition: all .3s; cursor: pointer;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.doc-card:hover { background: rgba(0,92,46,.15); border-color: var(--vert-light); transform: translateY(-3px); }
+.doc-icon { font-size: 2rem; }
+.doc-type { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--or); }
+.doc-name { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--blanc); }
+.doc-size { font-size: .78rem; color: rgba(244,239,230,.4); }
+.doc-dl { margin-top: 8px; }
+
+.section-newsletter { background: var(--or); padding: 80px 0; text-align: center; }
+.nl-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--noir); margin-bottom: 12px; }
+.nl-sub { font-size: 1rem; color: rgba(8,15,9,.7); margin-bottom: 36px; }
+.nl-form { display: flex; gap: 12px; justify-content: center; max-width: 500px; margin: 0 auto; }
+.nl-input {
+  flex: 1; padding: 13px 18px; border-radius: 3px;
+  border: none; background: var(--blanc);
+  font-family: var(--font-body); font-size: .9rem;
+  outline: none;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 7 — CONTACT / DÉMO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-contact { background: var(--noir); }
+.contact-wrap {
+  min-height: 100vh; padding: calc(var(--nav-h) + 60px) 0 80px;
+  background: linear-gradient(135deg, var(--vert-dark) 0%, var(--noir) 60%);
+  position: relative; overflow: hidden;
+}
+.contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; }
+.contact-left {}
+.contact-title { font-family: var(--font-head); font-size: 2.6rem; font-weight: 800; color: var(--blanc); line-height: 1.15; margin-bottom: 20px; }
+.contact-desc { font-size: 1rem; color: rgba(244,239,230,.65); line-height: 1.7; margin-bottom: 36px; }
+.contact-infos { display: flex; flex-direction: column; gap: 16px; }
+.contact-info-item { display: flex; align-items: center; gap: 14px; }
+.ci-icon { width: 40px; height: 40px; background: rgba(0,92,46,.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.ci-text { font-size: .9rem; color: rgba(244,239,230,.7); }
+
+/* Form Tunnel */
+.tunnel-form {
+  background: var(--sable); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.4);
+}
+.form-header {
+  background: var(--vert-dark); padding: 28px 32px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.form-title { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; color: var(--blanc); margin-bottom: 16px; }
+.form-steps-indicator { display: flex; gap: 8px; }
+.form-step-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3);
+  transition: all .3s;
+}
+.form-step-dot.active { background: var(--or); width: 24px; border-radius: 4px; }
+.form-step-dot.done { background: var(--vert-light); }
+.form-body { padding: 32px; }
+.form-step-content { display: none; }
+.form-step-content.visible { display: block; }
+.form-step-title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--noir); margin-bottom: 6px; }
+.form-step-sub { font-size: .85rem; color: var(--gris); margin-bottom: 24px; }
+.form-field { margin-bottom: 18px; }
+.form-label { font-size: .8rem; font-weight: 600; color: #333; margin-bottom: 6px; display: block; letter-spacing: .03em; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid #D1D5DB; border-radius: 6px;
+  font-family: var(--font-body); font-size: .88rem; color: var(--noir);
+  background: var(--blanc); outline: none; transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--vert); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-footer { padding: 20px 32px; background: rgba(0,0,0,.04); border-top: 1px solid rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; }
+.form-progress { font-size: .78rem; color: var(--gris); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 8 — ESPACE SÉCURISÉ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#page-espace {
+  background: var(--noir);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  padding-top: var(--nav-h);
+}
+.espace-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,92,46,.15) 0%, transparent 70%);
+}
+.espace-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(244,239,230,.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.login-box {
+  position: relative; z-index: 2;
+  background: rgba(8,15,9,.9); border: 1px solid rgba(0,92,46,.4);
+  border-radius: 16px; padding: 56px 48px;
+  width: 100%; max-width: 440px;
+  box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 80px rgba(0,92,46,.15);
+  text-align: center;
+}
+.login-logo { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--blanc); letter-spacing: .08em; margin-bottom: 4px; }
+.login-logo span { color: var(--or); }
+.login-tagline { font-size: .8rem; color: rgba(244,239,230,.4); margin-bottom: 8px; letter-spacing: .06em; }
+.phase-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(191,17,32,.15); border: 1px solid rgba(191,17,32,.4);
+  color: #FF6B6B; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 20px; margin-bottom: 28px;
+}
+.phase-badge::before { content: '🔒'; font-size: .8rem; }
+.login-alert {
+  background: rgba(191,17,32,.1); border: 1px solid rgba(191,17,32,.3);
+  border-radius: 8px; padding: 16px; margin-bottom: 28px; text-align: left;
+}
+.la-title { font-family: var(--font-head); font-size: .9rem; font-weight: 700; color: #FF6B6B; margin-bottom: 6px; }
+.la-desc { font-size: .8rem; color: rgba(244,239,230,.6); line-height: 1.6; }
+.login-form { text-align: left; }
+.login-input {
+  width: 100%; padding: 12px 14px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 6px; color: rgba(244,239,230,.7);
+  font-family: var(--font-body); font-size: .88rem; outline: none;
+  transition: border-color .2s; margin-bottom: 14px;
+}
+.login-input:focus { border-color: rgba(0,92,46,.5); }
+.login-input::placeholder { color: rgba(244,239,230,.3); }
+.login-input:disabled { opacity: .4; cursor: not-allowed; }
+.btn-login {
+  width: 100%; padding: 13px;
+  background: rgba(0,92,46,.3); border: 1px solid rgba(0,92,46,.5);
+  border-radius: 6px; color: rgba(244,239,230,.4);
+  font-family: var(--font-body); font-size: .9rem; font-weight: 600;
+  cursor: not-allowed; margin-bottom: 20px; letter-spacing: .03em;
+}
+.login-cta-link {
+  font-size: .82rem; color: rgba(244,239,230,.4); text-align: center;
+}
+.login-cta-link a { color: var(--or); cursor: pointer; text-decoration: none; }
+.login-cta-link a:hover { color: var(--or-soleil); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--noir); border-top: 1px solid rgba(255,255,255,.08);
+  padding: 56px 0 32px;
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 40px; }
+.footer-brand { }
+.footer-logo { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: var(--blanc); letter-spacing: .08em; margin-bottom: 12px; }
+.footer-logo span { color: var(--or); }
+.footer-tagline { font-size: .85rem; color: rgba(244,239,230,.45); line-height: 1.7; max-width: 280px; }
+.footer-col-title { font-family: var(--font-head); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(244,239,230,.4); margin-bottom: 16px; }
+.footer-links { display: flex; flex-direction: column; gap: 8px; }
+.footer-links a { font-size: .85rem; color: rgba(244,239,230,.55); text-decoration: none; cursor: pointer; transition: color .2s; }
+.footer-links a:hover { color: var(--blanc); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.06); }
+.footer-copy { font-size: .78rem; color: rgba(244,239,230,.3); }
+.footer-flag { font-size: 1rem; }
+.footer-legal { display: flex; gap: 20px; }
+.footer-legal a { font-size: .75rem; color: rgba(244,239,230,.3); text-decoration: none; cursor: pointer; }
+.footer-legal a:hover { color: rgba(244,239,230,.6); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .hero-content { grid-template-columns: 1fr; gap: 40px; }
+  .hero-orb-wrap { height: 320px; }
+  .orb-core { width: 140px; height: 140px; }
+  .orbit-1 { width: 200px; height: 200px; }
+  .orbit-2 { width: 260px; height: 260px; }
+  .orbit-3 { width: 320px; height: 320px; }
+  .probleme-cards { grid-template-columns: 1fr; }
+  .sol-steps { grid-template-columns: 1fr 1fr; }
+  .processus-grid { grid-template-columns: 1fr 1fr; }
+  .canaux-grid { grid-template-columns: 1fr; }
+  .mega-kpi-grid { grid-template-columns: 1fr 1fr; }
+  .roadmap-steps { grid-template-columns: 1fr 1fr; }
+  .roadmap-steps::before { display: none; }
+  .rm-step { padding-top: 44px; }
+  .context-items { grid-template-columns: 1fr; }
+  .equipe-grid { grid-template-columns: 1fr; }
+  .vision-grid { grid-template-columns: 1fr; }
+  .part-grid { grid-template-columns: 1fr; }
+  .articles-grid { grid-template-columns: 1fr; }
+  .docs-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .dash-body { grid-template-columns: 1fr; }
+  .dash-sidebar { display: none; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  #navbar { padding: 0 24px; }
+}
+
+/* ─── SUCCESS STATE ─── */
+.form-success {
+  text-align: center; padding: 40px 20px; display: none;
+}
+.form-success.show { display: block; }
+.success-icon { font-size: 3rem; margin-bottom: 16px; }
+.success-title { font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; color: var(--vert); margin-bottom: 8px; }
+.success-desc { font-size: .9rem; color: var(--gris); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="navigate('accueil')">JOK<span>KOO</span></div>
+  <div class="nav-links">
+    <a onclick="navigate('accueil')" class="active" data-page="accueil">Accueil</a>
+    <a onclick="navigate('apropos')" data-page="apropos">À Propos</a>
+    <a onclick="navigate('solution')" data-page="solution">La Solution</a>
+    <a onclick="navigate('impact')" data-page="impact">Impact</a>
+    <a onclick="navigate('partenaires')" data-page="partenaires">Partenaires</a>
+    <a onclick="navigate('ressources')" data-page="ressources">Ressources</a>
+    <a onclick="navigate('contact')" class="nav-cta" data-page="contact">Demander une démo →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a onclick="navigate('accueil');toggleMobile()">Accueil</a>
+  <a onclick="navigate('apropos');toggleMobile()">À Propos</a>
+  <a onclick="navigate('solution');toggleMobile()">La Solution</a>
+  <a onclick="navigate('impact');toggleMobile()">Impact</a>
+  <a onclick="navigate('partenaires');toggleMobile()">Partenaires</a>
+  <a onclick="navigate('ressources');toggleMobile()">Ressources</a>
+  <a onclick="navigate('contact');toggleMobile()">Contact / Démo</a>
+  <a onclick="navigate('espace');toggleMobile()">Espace Sécurisé</a>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — ACCUEIL
+════════════════════════════════════════ -->
+<div class="page active" id="page-accueil">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-dots"></div>
+    <div class="container hero-content">
+      <div class="hero-left">
+        <div class="hero-badge">CivicTech · Sénégal · 2026</div>
+        <h1 class="hero-title reveal">
+          La gouvernance locale<br>
+          réinventée par les<br>
+          <em>données citoyennes.</em>
+        </h1>
+        <p class="hero-desc reveal reveal-delay-1">
+          JOKKOO connecte les communes sénégalaises, leurs citoyens et leurs décideurs autour d'une seule plateforme de collecte, de standardisation et de visualisation des données publiques locales.
+        </p>
+        <div class="hero-actions reveal reveal-delay-2">
+          <button class="btn-primary" onclick="navigate('contact')">Devenir commune pilote →</button>
+          <button class="btn-secondary" onclick="navigate('solution')">Voir la solution</button>
+        </div>
+        <div class="hero-kpis reveal reveal-delay-3">
+          <div class="kpi-item">
+            <span class="kpi-num" data-count="50" data-suffix="+">50+</span>
+            <span class="kpi-label">Communes cibles</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num" data-count-str="100K+">100K+</span>
+            <span class="kpi-label">Citoyens impactés</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num" data-count-str="+40%">+40%</span>
+            <span class="kpi-label">Participation locale</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAOBAB ORB -->
+      <div class="hero-orb-wrap reveal reveal-delay-2">
+        <div class="orbit orbit-3">
+          <div class="orbit-dot-xs"></div>
+        </div>
+        <div class="orbit orbit-2">
+          <div class="orbit-dot-sm"></div>
+        </div>
+        <div class="orbit orbit-1">
+          <div class="orbit-dot"></div>
+        </div>
+        <div class="orb-core">
+          <span class="orb-inner-logo">JOK<span>KOO</span></span>
+        </div>
+        <div class="node-label nl-1">557 communes</div>
+        <div class="node-label nl-2">Acte III</div>
+        <div class="node-label nl-3">110% mobile</div>
+        <div class="node-label nl-4">CivicTech SN</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLÈME -->
+  <section class="section-probleme">
+    <div class="container">
+      <div class="label">Le problème</div>
+      <h2 class="probleme-title reveal">
+        Trois déficits bloquent la gouvernance locale sénégalaise.
+      </h2>
+      <div class="probleme-cards">
+        <div class="prob-card reveal reveal-delay-1">
+          <div class="prob-icon">📊</div>
+          <h3>Données non structurées</h3>
+          <p>Les mairies collectent des informations en silo, sur papier ou dans des formats incompatibles. Aucune base de données commune ni standard d'échange n'existe entre communes.</p>
+        </div>
+        <div class="prob-card reveal reveal-delay-2">
+          <div class="prob-icon">🛠️</div>
+          <h3>Absence d'outils adaptés</h3>
+          <p>Les solutions numériques existantes sont conçues pour les pays développés, trop complexes ou trop coûteuses. Aucun outil local n'adresse le contexte sénégalais avec connectivité intermittente.</p>
+        </div>
+        <div class="prob-card reveal reveal-delay-3">
+          <div class="prob-icon">💸</div>
+          <h3>Déconnexion budgétaire</h3>
+          <p>Les dépenses communales ne reflètent pas les besoins réels des citoyens. Sans données de terrain, les décisions restent politiques plutôt qu'empiriques, réduisant l'impact des transferts de l'État.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION PREVIEW -->
+  <section class="section-solution-preview">
+    <div class="container">
+      <h2 class="sol-preview-title reveal">Notre approche en 4 étapes transforme les données brutes en gouvernance éclairée.</h2>
+      <div class="sol-steps reveal reveal-delay-1">
+        <div class="sol-step">
+          <div class="step-num">01</div>
+          <div class="step-icon">📥</div>
+          <div class="step-title">Collecte</div>
+          <div class="step-desc">Web, mobile offline, WhatsApp, SMS, relais physiques en mairie. Multicanal par design.</div>
+        </div>
+        <div class="sol-step">
+          <div class="step-num">02</div>
+          <div class="step-icon">🏷️</div>
+          <div class="step-title">Catégorisation</div>
+          <div class="step-desc">IA légère pour classifier et tagger automatiquement chaque donnée entrant dans le système.</div>
+        </div>
+        <div class="sol-step">
+          <div class="step-num">03</div>
+          <div class="step-icon">⚙️</div>
+          <div class="step-title">Standardisation</div>
+          <div class="step-desc">Schéma de données commun à toutes les communes. Interopérabilité garantie avec les API de l'État.</div>
+        </div>
+        <div class="sol-step">
+          <div class="step-num">04</div>
+          <div class="step-icon">📈</div>
+          <div class="step-title">Visualisation</div>
+          <div class="step-desc">Tableaux de bord en temps réel pour les maires, les conseillers et les citoyens.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-cta">
+    <div class="container">
+      <h2 class="cta-title reveal">Votre commune parmi les 50 premières ?</h2>
+      <p class="cta-sub reveal reveal-delay-1">Rejoignez le programme pilote JOKKOO. 3 communes sélectionnées pour Q3 2025.</p>
+      <button class="btn-dark reveal reveal-delay-2" onclick="navigate('contact')">Postuler comme commune pilote →</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">JOK<span>KOO</span></div>
+          <p class="footer-tagline">Connecter les communes sénégalaises, leurs citoyens et leurs décideurs autour de la donnée locale.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigation</div>
+          <div class="footer-links">
+            <a onclick="navigate('accueil')">Accueil</a>
+            <a onclick="navigate('apropos')">À Propos</a>
+            <a onclick="navigate('solution')">La Solution</a>
+            <a onclick="navigate('impact')">Impact</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Ressources</div>
+          <div class="footer-links">
+            <a onclick="navigate('partenaires')">Partenaires</a>
+            <a onclick="navigate('ressources')">Documentation</a>
+            <a onclick="navigate('contact')">Contact</a>
+            <a onclick="navigate('espace')">Espace Sécurisé</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Contact</div>
+          <div class="footer-links">
+            <a>contact@jokkoo.sn</a>
+            <a>www.jokkoo.sn</a>
+            <a>Dakar, Sénégal 🇸🇳</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés <span class="footer-flag">🇸🇳</span></div>
+        <div class="footer-legal">
+          <a>Mentions légales</a>
+          <a>Confidentialité</a>
+          <a>RGPD</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 2 — À PROPOS
+════════════════════════════════════════ -->
+<div class="page" id="page-apropos">
+  <section class="apropos-hero">
+    <div class="container">
+      <div class="label">Notre histoire</div>
+      <h1 class="apropos-hero-title reveal">Construire l'infrastructure démocratique du Sénégal de demain.</h1>
+      <p class="apropos-hero-sub reveal reveal-delay-1">JOKKOO est né d'une conviction : la gouvernance locale ne peut pas se moderniser sans données fiables, accessibles et partagées entre tous les acteurs du territoire.</p>
+    </div>
+  </section>
+
+  <section class="section-vision">
+    <div class="container vision-grid">
+      <div class="vision-text">
+        <div class="label">Vision & Mission</div>
+        <h2 class="vision-title reveal">Une démocratie plus forte commence par des données de qualité.</h2>
+        <p class="vision-desc reveal reveal-delay-1">Le Sénégal engage l'Acte III de sa décentralisation. 557 communes disposent désormais de prérogatives élargies, mais sans les outils pour les exercer efficacement. JOKKOO comble ce vide technologique.</p>
+        <p class="vision-desc reveal reveal-delay-2">Notre mission : fournir à chaque commune une plateforme SaaS abordable, offline-first, multilingue, pour collecter, structurer et visualiser les données de territoire.</p>
+        <div class="stat-row reveal reveal-delay-3">
+          <div class="stat-item">
+            <div class="stat-big">557</div>
+            <div class="stat-txt">Communes au Sénégal</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-big">110%</div>
+            <div class="stat-txt">Taux de pénétration mobile</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-big">43%</div>
+            <div class="stat-txt">Population urbaine</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="vision-card-big">
+          <p class="vision-quote">
+            "En Afrique de l'Ouest, la vraie <em>révolution numérique</em> ne viendra pas des villes — elle viendra des communes rurales qui, enfin outillées, pourront <em>décider par les données</em>."
+          </p>
+          <div class="vision-by">— Équipe fondatrice JOKKOO, Dakar 2024</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-context">
+    <div class="container">
+      <h2 class="context-title reveal">Le contexte sénégalais</h2>
+      <div class="context-items">
+        <div class="ctx-item reveal reveal-delay-1">
+          <div class="ctx-num">Acte III</div>
+          <div class="ctx-label">Décentralisation → pouvoirs étendus aux collectivités locales. Nouveaux besoins en gestion de données.</div>
+        </div>
+        <div class="ctx-item reveal reveal-delay-2">
+          <div class="ctx-num">110%</div>
+          <div class="ctx-label">Taux de pénétration mobile. La population est déjà connectée — il manquait les services adaptés.</div>
+        </div>
+        <div class="ctx-item reveal reveal-delay-3">
+          <div class="ctx-num">557</div>
+          <div class="ctx-label">Communes à doter d'outils de gouvernance numérique. Marché adressable immédiat.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-equipe">
+    <div class="container">
+      <div class="label">L'équipe</div>
+      <h2 class="equipe-title reveal">Les personnes derrière JOKKOO.</h2>
+      <div class="equipe-grid">
+        <div class="team-card reveal reveal-delay-1">
+          <div class="team-avatar avatar-ceo">SD</div>
+          <div class="team-info">
+            <div class="team-name">Samba Diallo</div>
+            <div class="team-role">Fondateur · Directeur Stratégique</div>
+            <p class="team-bio">Étudiant en Master 2 Paix et Sécurité à l'Université Gaston Berger de Saint-Louis. Formé en science politique et politiques publiques, il a conduit un stage à la DGID (région Kaolack-Kaffrine) et préside le Club Science Po de l'UGB. JOKKOO est né de sa conviction que les défaillances de mise en œuvre des politiques publiques résultent d'un déficit d'outils — pas uniquement d'un manque de volonté politique.</p>
+          </div>
+        </div>
+        <div class="team-card reveal reveal-delay-2">
+          <div class="team-avatar avatar-open">🔍</div>
+          <div class="team-info">
+            <div class="team-name">Poste ouvert</div>
+            <div class="team-role">Lead Développeur Full-Stack</div>
+            <p class="team-bio">Nous recrutons un développeur senior maîtrisant React, Node.js et les architectures offline-first. Expérience Afrique un plus.</p>
+          </div>
+        </div>
+        <div class="team-card reveal reveal-delay-3">
+          <div class="team-avatar avatar-open">🎨</div>
+          <div class="team-info">
+            <div class="team-name">Poste ouvert</div>
+            <div class="team-role">UX Designer / Recherche</div>
+            <p class="team-bio">Designer orienté usage africain, capable de conduire des enquêtes terrain dans les communes et de co-concevoir les interfaces avec les agents municipaux.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés 🇸🇳</div>
+        <div class="footer-legal"><a>contact@jokkoo.sn</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 3 — LA SOLUTION
+════════════════════════════════════════ -->
+<div class="page" id="page-solution">
+  <section class="solution-hero">
+    <div class="container">
+      <div class="label">Technologie</div>
+      <h1 class="solution-hero-title reveal">Une plateforme conçue pour le terrain sénégalais.</h1>
+      <p class="solution-hero-sub reveal reveal-delay-1">Offline-first, multicanal, multilingue. JOKKOO fonctionne là où le réseau est instable, là où les agents n'ont pas de PC, là où les citoyens communiquent par WhatsApp.</p>
+    </div>
+  </section>
+
+  <section class="section-processus">
+    <div class="container">
+      <h2 class="processus-title reveal">Le pipeline de la donnée</h2>
+      <div class="processus-grid">
+        <div class="proc-card reveal reveal-delay-1">
+          <div class="proc-arrow">→</div>
+          <div class="proc-step">01</div>
+          <div class="proc-icon">📥</div>
+          <div class="proc-title">Collecte</div>
+          <div class="proc-desc">Formulaires web responsive, app mobile PWA, intégration WhatsApp Business API, SMS USSD, et saisie papier numérisée par agents terrain.</div>
+        </div>
+        <div class="proc-card reveal reveal-delay-2">
+          <div class="proc-arrow">→</div>
+          <div class="proc-step">02</div>
+          <div class="proc-icon">🧩</div>
+          <div class="proc-title">Catégorisation</div>
+          <div class="proc-desc">Modèle NLP léger entraîné sur le wolof et le français administratif sénégalais. Classification automatique par thématique (santé, éducation, infrastructures, budget).</div>
+        </div>
+        <div class="proc-card reveal reveal-delay-3">
+          <div class="proc-arrow">→</div>
+          <div class="proc-step">03</div>
+          <div class="proc-icon">🔧</div>
+          <div class="proc-title">Standardisation</div>
+          <div class="proc-desc">Schema JSON universel compatible OpenData Sénégal. Export CSV, API REST, connecteurs vers les SI de la DGI et du Trésor Public.</div>
+        </div>
+        <div class="proc-card reveal reveal-delay-4">
+          <div class="proc-step">04</div>
+          <div class="proc-icon">📊</div>
+          <div class="proc-title">Visualisation</div>
+          <div class="proc-desc">Dashboards adaptatifs selon le rôle : maire, conseiller, citoyen, partenaire bailleur. Cartographie, graphiques, rapports PDF en un clic.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-canaux">
+    <div class="container">
+      <div class="label">Canaux de collecte</div>
+      <h2 class="canaux-title reveal">4 canaux pour atteindre 100% des citoyens.</h2>
+      <p class="canaux-sub reveal reveal-delay-1">Peu importe le niveau d'équipement ou de connectivité, chaque citoyen peut contribuer à la plateforme JOKKOO.</p>
+      <div class="canaux-grid">
+        <div class="canal-card reveal reveal-delay-1">
+          <div class="canal-icon-wrap">🌐</div>
+          <div>
+            <div class="canal-title">Application Web</div>
+            <p class="canal-desc">Interface responsive optimisée pour mobile. PWA installable pour usage offline. Synchronisation automatique au retour en ligne.</p>
+            <span class="badge-actif">Actif Phase 1</span>
+          </div>
+        </div>
+        <div class="canal-card reveal reveal-delay-2">
+          <div class="canal-icon-wrap">📱</div>
+          <div>
+            <div class="canal-title">Mobile Offline-First</div>
+            <p class="canal-desc">App native légère pour Android. Fonctionne sans internet, stocke localement, synchronise par lot. Idéale pour les agents de terrain.</p>
+            <span class="badge-actif">Actif Phase 1</span>
+          </div>
+        </div>
+        <div class="canal-card reveal reveal-delay-1">
+          <div class="canal-icon-wrap">💬</div>
+          <div>
+            <div class="canal-title">WhatsApp & SMS USSD</div>
+            <p class="canal-desc">Collecte conversationnelle via WhatsApp Business. SMS USSD pour les téléphones basiques. Chatbot multilingue (fr/wolof).</p>
+            <span class="badge-actif">Actif Phase 1</span>
+          </div>
+        </div>
+        <div class="canal-card reveal reveal-delay-2">
+          <div class="canal-icon-wrap">🏛️</div>
+          <div>
+            <div class="canal-title">Relais Mairie</div>
+            <p class="canal-desc">Formulaires papier scannés et numérisés par OCR. Guichets numériques en mairie pour les non-connectés. Formation des agents incluse.</p>
+            <span class="badge-actif">Actif Phase 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-dashboard">
+    <div class="container">
+      <h2 class="dashboard-title reveal">Le tableau de bord municipal</h2>
+      <p class="dashboard-sub reveal reveal-delay-1">Aperçu de l'interface que chaque maire accède depuis son téléphone.</p>
+      <div class="dashboard-mockup reveal reveal-delay-2">
+        <div class="dash-topbar">
+          <div class="dash-dot-row">
+            <div class="dash-dot"></div>
+            <div class="dash-dot"></div>
+            <div class="dash-dot"></div>
+          </div>
+          <div class="dash-tabs">
+            <div class="dash-tab active">Vue générale</div>
+            <div class="dash-tab">Signalements</div>
+            <div class="dash-tab">Budget</div>
+            <div class="dash-tab">Rapports</div>
+          </div>
+          <span style="font-size:.75rem;color:rgba(244,239,230,.4)">Commune de Thiès · Admin</span>
+        </div>
+        <div class="dash-body">
+          <div class="dash-sidebar">
+            <div class="dash-menu-item active">📊 Vue d'ensemble</div>
+            <div class="dash-menu-item">📌 Signalements</div>
+            <div class="dash-menu-item">💰 Budget</div>
+            <div class="dash-menu-item">👥 Citoyens</div>
+            <div class="dash-menu-item">🗺️ Carte</div>
+            <div class="dash-menu-item">📋 Rapports</div>
+            <div class="dash-menu-item" style="margin-top:auto;border-top:1px solid rgba(255,255,255,.06);padding-top:12px;margin-top:20px">⚙️ Paramètres</div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-kpi-row">
+              <div class="dash-kpi">
+                <div class="dash-kpi-val">247</div>
+                <div class="dash-kpi-lbl">Signalements actifs</div>
+              </div>
+              <div class="dash-kpi">
+                <div class="dash-kpi-val">89%</div>
+                <div class="dash-kpi-lbl">Taux de traitement</div>
+              </div>
+              <div class="dash-kpi">
+                <div class="dash-kpi-val">3 482</div>
+                <div class="dash-kpi-lbl">Citoyens actifs</div>
+              </div>
+            </div>
+            <div class="dash-chart">
+              <div class="dash-chart-title">Signalements / 12 dernières semaines</div>
+              <div class="chart-bars">
+                <div class="chart-bar" style="height:40%"></div>
+                <div class="chart-bar" style="height:55%"></div>
+                <div class="chart-bar" style="height:35%"></div>
+                <div class="chart-bar" style="height:70%"></div>
+                <div class="chart-bar" style="height:60%"></div>
+                <div class="chart-bar" style="height:80%"></div>
+                <div class="chart-bar" style="height:65%"></div>
+                <div class="chart-bar" style="height:90%"></div>
+                <div class="chart-bar" style="height:75%"></div>
+                <div class="chart-bar" style="height:85%"></div>
+                <div class="chart-bar" style="height:95%"></div>
+                <div class="chart-bar" style="height:100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés 🇸🇳</div>
+        <div class="footer-legal"><a>contact@jokkoo.sn</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 4 — IMPACT
+════════════════════════════════════════ -->
+<div class="page" id="page-impact">
+  <section class="impact-hero">
+    <div class="container">
+      <div class="label">Impact & Résultats</div>
+      <h1 class="impact-hero-title reveal">Des objectifs mesurables, une stratégie nationale.</h1>
+      <p class="impact-hero-sub reveal reveal-delay-1">JOKKOO ne vise pas simplement à numériser les mairies. L'objectif est de transformer structurellement la relation entre les élus locaux, les citoyens et l'État sénégalais.</p>
+    </div>
+  </section>
+
+  <section class="mega-kpis">
+    <div class="container">
+      <div class="mega-kpi-grid">
+        <div class="mega-card reveal reveal-delay-1">
+          <div class="mega-icon">🏘️</div>
+          <div class="mega-num">50</div>
+          <div class="mega-lbl">Communes connectées en 3 ans</div>
+        </div>
+        <div class="mega-card reveal reveal-delay-2">
+          <div class="mega-icon">👥</div>
+          <div class="mega-num">100K+</div>
+          <div class="mega-lbl">Citoyens actifs sur la plateforme</div>
+        </div>
+        <div class="mega-card reveal reveal-delay-3">
+          <div class="mega-icon">📈</div>
+          <div class="mega-num">+40%</div>
+          <div class="mega-lbl">Participation citoyenne locale</div>
+        </div>
+        <div class="mega-card reveal reveal-delay-4">
+          <div class="mega-icon">⚡</div>
+          <div class="mega-num">3×</div>
+          <div class="mega-lbl">Plus rapide dans le traitement des signalements</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-roadmap">
+    <div class="container">
+      <h2 class="roadmap-title reveal">Feuille de route 2025 → 2028+</h2>
+      <div class="roadmap-steps">
+        <div class="rm-step reveal reveal-delay-1">
+          <div class="rm-dot done">✓</div>
+          <div class="rm-year done">2025</div>
+          <div class="rm-title">Programme Pilote</div>
+          <ul class="rm-items">
+            <li>5 communes pilotes sélectionnées</li>
+            <li>Produit MVP déployé</li>
+            <li>Premiers 1 000 citoyens actifs</li>
+            <li>Levée de fonds seed</li>
+          </ul>
+        </div>
+        <div class="rm-step reveal reveal-delay-2">
+          <div class="rm-dot"></div>
+          <div class="rm-year">2026</div>
+          <div class="rm-title">Expansion Régionale</div>
+          <ul class="rm-items">
+            <li>25 communes actives</li>
+            <li>Partenariat Ministère Intérieur</li>
+            <li>Module budget participatif</li>
+            <li>API ouverte aux développeurs</li>
+          </ul>
+        </div>
+        <div class="rm-step reveal reveal-delay-3">
+          <div class="rm-dot"></div>
+          <div class="rm-year">2027</div>
+          <div class="rm-title">Couverture Nationale</div>
+          <ul class="rm-items">
+            <li>50 communes couvertes</li>
+            <li>100K+ citoyens actifs</li>
+            <li>Intégration SI de l'État</li>
+            <li>Référence CivicTech CEDEAO</li>
+          </ul>
+        </div>
+        <div class="rm-step reveal reveal-delay-4">
+          <div class="rm-dot"></div>
+          <div class="rm-year">2028+</div>
+          <div class="rm-title">Afrique de l'Ouest</div>
+          <ul class="rm-items">
+            <li>Déploiement Mali & Côte d'Ivoire</li>
+            <li>Plateforme CEDEAO open-source</li>
+            <li>500K+ citoyens africains</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-cta" style="background:var(--vert-dark)">
+    <div class="container">
+      <h2 class="cta-title reveal" style="color:var(--blanc)">Mesurons l'impact ensemble.</h2>
+      <p class="cta-sub reveal reveal-delay-1" style="color:rgba(244,239,230,.65)">Rejoindre le programme pilote, c'est co-construire les indicateurs d'impact avec nos équipes.</p>
+      <button class="btn-primary reveal reveal-delay-2" onclick="navigate('contact')">Devenir partenaire pilote →</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés 🇸🇳</div>
+        <div class="footer-legal"><a>contact@jokkoo.sn</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 5 — PARTENAIRES
+════════════════════════════════════════ -->
+<div class="page" id="page-partenaires">
+  <section class="partners-hero">
+    <div class="container">
+      <div class="label">Partenaires & Bailleurs</div>
+      <h1 class="partners-hero-title reveal">Un écosystème de confiance pour une transformation durable.</h1>
+      <p class="partners-hero-sub reveal reveal-delay-1">JOKKOO grandit grâce à des partenariats stratégiques avec des institutions publiques, des bailleurs de fonds internationaux et des acteurs privés engagés.</p>
+    </div>
+  </section>
+
+  <section class="section-logos">
+    <div class="container">
+      <div class="logos-title reveal">Partenaires cibles & institutions</div>
+      <div class="logos-track reveal reveal-delay-1">
+        <div class="logo-pill"><span>🇪🇺</span> Union Européenne</div>
+        <div class="logo-pill"><span>🇫🇷</span> AFD</div>
+        <div class="logo-pill"><span>🌍</span> Banque Mondiale</div>
+        <div class="logo-pill"><span>🇺🇸</span> USAID</div>
+        <div class="logo-pill"><span>🏛️</span> Min. Intérieur SN</div>
+        <div class="logo-pill"><span>🏘️</span> UADB</div>
+        <div class="logo-pill"><span>📡</span> Orange Sénégal</div>
+        <div class="logo-pill"><span>🤝</span> GIZ</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-partenariats">
+    <div class="container">
+      <h2 class="part-title reveal">Types de partenariats</h2>
+      <div class="part-grid">
+        <div class="part-card reveal reveal-delay-1">
+          <div class="part-type">Financement</div>
+          <div class="part-title-card">Bailleurs & Investisseurs</div>
+          <p class="part-desc">JOKKOO recherche des partenaires de financement pour sa phase pilote : subventions de type GovTech, fonds de développement numérique (UE, AFD, USAID), et investisseurs à impact actifs en Afrique de l'Ouest.</p>
+        </div>
+        <div class="part-card reveal reveal-delay-2">
+          <div class="part-type">Institutionnel</div>
+          <div class="part-title-card">Communes & État sénégalais</div>
+          <p class="part-desc">Nous recherchons des collectivités territoriales pilotes et des institutions publiques souhaitant co-construire la plateforme. JOKKOO s'inscrit dans les orientations de l'Acte III de la Décentralisation et de la stratégie numérique nationale.</p>
+        </div>
+        <div class="part-card reveal reveal-delay-1">
+          <div class="part-type">Technologie</div>
+          <div class="part-title-card">Partenaires Telecom & Cloud</div>
+          <p class="part-desc">Orange Business Services pour la connectivité USSD. AWS/GCP crédits startup pour l'hébergement. Partenariat WhatsApp Business API.</p>
+        </div>
+        <div class="part-card reveal reveal-delay-2">
+          <div class="part-type">Société civile</div>
+          <div class="part-title-card">ONG & Recherche</div>
+          <p class="part-desc">Co-recherche avec UCAD et ISED sur la gouvernance locale. Partenariats ONG pour les zones rurales peu connectées. Réseau CivicTech Africa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-cta">
+    <div class="container" style="text-align:center">
+      <h2 class="cta-title reveal">Rejoignez l'écosystème JOKKOO.</h2>
+      <p class="cta-sub reveal reveal-delay-1">Bailleurs, communes, ONG, entreprises tech — construisons ensemble l'infrastructure démocratique du Sénégal.</p>
+      <button class="btn-dark reveal reveal-delay-2" onclick="navigate('contact')">Discuter d'un partenariat →</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés 🇸🇳</div>
+        <div class="footer-legal"><a>contact@jokkoo.sn</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 6 — RESSOURCES
+════════════════════════════════════════ -->
+<div class="page" id="page-ressources">
+  <section class="ressources-hero">
+    <div class="container">
+      <div class="label">Ressources & Documentation</div>
+      <h1 class="ress-hero-title reveal">Tout ce que vous devez savoir sur JOKKOO.</h1>
+      <p class="ress-hero-sub reveal reveal-delay-1">Analyses, rapports techniques, présentations investisseurs. Accédez librement à nos publications et à notre documentation publique.</p>
+    </div>
+  </section>
+
+  <section class="section-articles">
+    <div class="container">
+      <div class="label">Articles & Analyses</div>
+      <h2 class="articles-title reveal">Publications à venir</h2>
+      <div class="articles-grid">
+        <div class="article-card reveal reveal-delay-1">
+          <div class="article-img art-green">📊</div>
+          <div class="article-body">
+            <div class="article-tag">Gouvernance</div>
+            <div class="article-title">Acte III et gouvernance locale : quels outils numériques pour les communes sénégalaises ?</div>
+            <p class="article-excerpt">Analyse des nouvelles compétences dévolues aux collectivités territoriales depuis 2013 et des besoins en matière de systèmes d'information locaux.</p>
+            <div class="article-date">En rédaction · Publication prévue 2026</div>
+          </div>
+        </div>
+        <div class="article-card reveal reveal-delay-2">
+          <div class="article-img art-gold">📱</div>
+          <div class="article-body">
+            <div class="article-tag">Technologie</div>
+            <div class="article-title">Participation citoyenne et données territoriales : état des lieux en Afrique de l'Ouest</div>
+            <p class="article-excerpt">Revue des expériences de civic tech dans la sous-région — FixMyStreet, Decidim, Ushahidi — et enseignements pour une solution adaptée au contexte sénégalais.</p>
+            <div class="article-date">En rédaction · Publication prévue 2026</div>
+          </div>
+        </div>
+        <div class="article-card reveal reveal-delay-3">
+          <div class="article-img art-red">🗳️</div>
+          <div class="article-body">
+            <div class="article-tag">Décentralisation</div>
+            <div class="article-title">PDL et PIA : comment la donnée citoyenne peut renforcer la planification locale au Sénégal</div>
+            <p class="article-excerpt">Réflexion sur l'intégration des contributions citoyennes dans les instruments formels de programmation budgétaire des collectivités territoriales.</p>
+            <div class="article-date">En rédaction · Publication prévue 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-docs">
+    <div class="container">
+      <div class="label">Documents institutionnels</div>
+      <h2 class="docs-title reveal">Documentation en cours de préparation</h2>
+      <div class="docs-grid">
+        <div class="doc-card reveal reveal-delay-1">
+          <div class="doc-icon">📄</div>
+          <div class="doc-type">Note de cadrage</div>
+          <div class="doc-name">JOKKOO — Civic Tech & Gouvernance Locale au Sénégal</div>
+          <div class="doc-size">Disponible sur demande · Français</div>
+          <div class="doc-dl"><a class="btn-ghost" href="mailto:contact@jokkoo.sn?subject=Demande%20de%20documentation%20JOKKOO">Contacter l'équipe →</a></div>
+        </div>
+        <div class="doc-card reveal reveal-delay-2">
+          <div class="doc-icon">🗂️</div>
+          <div class="doc-type">Document de Projet</div>
+          <div class="doc-name">JOKKOO — Plateforme Civic-Tech 2026 (Édition complète)</div>
+          <div class="doc-size">Disponible sur demande · Français</div>
+          <div class="doc-dl"><a class="btn-ghost" href="mailto:contact@jokkoo.sn?subject=Demande%20document%20de%20projet%20JOKKOO">Contacter l'équipe →</a></div>
+        </div>
+        <div class="doc-card reveal reveal-delay-3">
+          <div class="doc-icon">🤝</div>
+          <div class="doc-type">Dossier de Partenariat</div>
+          <div class="doc-name">JOKKOO — Programme Communes Pilotes 2026</div>
+          <div class="doc-size">Disponible sur demande · Français</div>
+          <div class="doc-dl"><a class="btn-ghost" href="mailto:contact@jokkoo.sn?subject=Demande%20dossier%20partenariat%20JOKKOO">Contacter l'équipe →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-newsletter">
+    <div class="container">
+      <h2 class="nl-title reveal">Restez informé·e</h2>
+      <p class="nl-sub reveal reveal-delay-1">Recevez nos analyses sur la CivicTech africaine et les avancées de JOKKOO.</p>
+      <div class="nl-form reveal reveal-delay-2">
+        <input class="nl-input" type="email" placeholder="votre@email.com">
+        <button class="btn-dark">S'abonner →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 JOKKOO — Tous droits réservés 🇸🇳</div>
+        <div class="footer-legal"><a>contact@jokkoo.sn</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 7 — CONTACT / DÉMO
+════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <div class="container contact-grid">
+      <div class="contact-left">
+        <div class="label">Demande de démo</div>
+        <h1 class="contact-title reveal">Parlons de votre commune.</h1>
+        <p class="contact-desc reveal reveal-delay-1">Remplissez le formulaire pour nous décrire votre situation et vos besoins. Notre équipe vous recontacte sous 48h avec une proposition personnalisée.</p>
+        <div class="contact-infos reveal reveal-delay-2">
+          <div class="contact-info-item">
+            <div class="ci-icon">📧</div>
+            <div class="ci-text">contact@jokkoo.sn</div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon">🌐</div>
+            <div class="ci-text">www.jokkoo.sn</div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon">📍</div>
+            <div class="ci-text">Dakar, Sénégal 🇸🇳</div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon">🕐</div>
+            <div class="ci-text">Réponse sous 48h garantie</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TUNNEL FORM -->
+      <div class="tunnel-form reveal reveal-delay-2">
+        <div class="form-header">
+          <div class="form-title">Demande de démo ou de partenariat</div>
+          <div class="form-steps-indicator">
+            <div class="form-step-dot active" id="dot-1"></div>
+            <div class="form-step-dot" id="dot-2"></div>
+            <div class="form-step-dot" id="dot-3"></div>
+          </div>
+        </div>
+        <div class="form-body">
+
+          <!-- ÉTAPE 1 -->
+          <div class="form-step-content visible" id="step-1">
+            <div class="form-step-title">1. Votre identité</div>
+            <div class="form-step-sub">Dites-nous qui vous êtes pour mieux adapter notre réponse.</div>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label">Prénom *</label>
+                <input class="form-input" type="text" placeholder="Mamadou">
+              </div>
+              <div class="form-field">
+                <label class="form-label">Nom *</label>
+                <input class="form-input" type="text" placeholder="Diallo">
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Email *</label>
+              <input class="form-input" type="email" placeholder="mamadou@commune-thies.sn">
+            </div>
+            <div class="form-field">
+              <label class="form-label">Rôle *</label>
+              <select class="form-select">
+                <option value="">Sélectionner votre rôle</option>
+                <option>Maire</option>
+                <option>Conseiller municipal</option>
+                <option>Agent communal</option>
+                <option>Représentant d'une ONG</option>
+                <option>Bailleur / Investisseur</option>
+                <option>Journaliste / Chercheur</option>
+                <option>Citoyen intéressé</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ÉTAPE 2 -->
+          <div class="form-step-content" id="step-2">
+            <div class="form-step-title">2. Votre commune</div>
+            <div class="form-step-sub">Décrivez le contexte de votre collectivité locale.</div>
+            <div class="form-field">
+              <label class="form-label">Nom de la commune *</label>
+              <input class="form-input" type="text" placeholder="Commune de Thiès">
+            </div>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label">Région</label>
+                <select class="form-select">
+                  <option value="">Région</option>
+                  <option>Dakar</option>
+                  <option>Thiès</option>
+                  <option>Saint-Louis</option>
+                  <option>Ziguinchor</option>
+                  <option>Tambacounda</option>
+                  <option>Kaolack</option>
+                  <option>Diourbel</option>
+                  <option>Fatick</option>
+                  <option>Kolda</option>
+                  <option>Matam</option>
+                  <option>Louga</option>
+                  <option>Kaffrine</option>
+                  <option>Kédougou</option>
+                  <option>Sédhiou</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Population estimée</label>
+                <select class="form-select">
+                  <option value="">Taille</option>
+                  <option>Moins de 5 000</option>
+                  <option>5 000 – 20 000</option>
+                  <option>20 000 – 100 000</option>
+                  <option>Plus de 100 000</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Principaux défis actuels</label>
+              <textarea class="form-textarea" placeholder="Décrivez brièvement les défis de gestion de données ou de participation citoyenne que vous rencontrez..."></textarea>
+            </div>
+          </div>
+
+          <!-- ÉTAPE 3 -->
+          <div class="form-step-content" id="step-3">
+            <div class="form-step-title">3. Votre demande</div>
+            <div class="form-step-sub">Quelle collaboration souhaitez-vous explorer avec JOKKOO ?</div>
+            <div class="form-field">
+              <label class="form-label">Type de demande *</label>
+              <select class="form-select">
+                <option value="">Sélectionner</option>
+                <option>Commune pilote — Tester JOKKOO gratuitement</option>
+                <option>Démo — Voir la plateforme en action</option>
+                <option>Partenariat institutionnel</option>
+                <option>Partenariat bailleur / financement</option>
+                <option>Partenariat technologique</option>
+                <option>Recrutement — Rejoindre l'équipe</option>
+                <option>Recherche académique</option>
+                <option>Presse / Médias</option>
+                <option>Autre</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Message complémentaire</label>
+              <textarea class="form-textarea" placeholder="Tout ce que vous souhaitez nous partager sur votre projet..."></textarea>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Comment avez-vous entendu parler de JOKKOO ?</label>
+              <select class="form-select">
+                <option value="">Sélectionner</option>
+                <option>Réseau / Bouche-à-oreille</option>
+                <option>Événement / Conférence</option>
+                <option>Réseaux sociaux</option>
+                <option>Presse</option>
+                <option>Partenaire institutionnel</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="form-success" id="form-success">
+            <div class="success-icon">✅</div>
+            <div class="success-title">Demande envoyée !</div>
+            <p class="success-desc">Merci <strong id="first-name-display">pour votre intérêt</strong>. Notre équipe vous recontactera dans les 48 heures avec une proposition adaptée à votre commune.</p>
+          </div>
+        </div>
+
+        <div class="form-footer" id="form-footer">
+          <div class="form-progress" id="form-progress">Étape 1 / 3</div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-secondary" id="btn-prev" onclick="prevStep()" style="display:none;padding:9px 20px;font-size:.85rem">← Retour</button>
+            <button class="btn-primary" id="btn-next" onclick="nextStep()" style="padding:9px 20px;font-size:.85rem">Suivant →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 8 — ESPACE SÉCURISÉ
+════════════════════════════════════════ -->
+<div class="page" id="page-espace">
+  <div class="espace-bg"></div>
+  <div class="espace-dots"></div>
+  <div class="login-box">
+    <div class="login-logo">JOK<span>KOO</span></div>
+    <div class="login-tagline">Connecter · Participer · Transformer</div>
+    <div class="phase-badge">Phase 2 — Non disponible</div>
+    <div class="login-alert">
+      <div class="la-title">🚧 Espace en cours de développement</div>
+      <p class="la-desc">Le tableau de bord municipal JOKKOO sera accessible aux communes pilotes dans le cadre de la Phase 2. Pour accéder en avant-première, demandez une démo ci-dessous.</p>
+    </div>
+    <div class="login-form">
+      <input class="login-input" type="email" placeholder="email@commune.sn" disabled>
+      <input class="login-input" type="password" placeholder="••••••••" disabled>
+      <button class="btn-login">Connexion (disponible Phase 2)</button>
+    </div>
+    <div class="login-cta-link">
+      Pas encore accès ? <a onclick="navigate('contact')">Demander une démo →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CURSOR ───
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx - 5 + 'px'; cur.style.top = my - 5 + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * .12; ry += (my - ry) * .12;
+  ring.style.left = rx - 18 + 'px'; ring.style.top = ry - 18 + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ─── NAVBAR SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// ─── NAVIGATION ───
+let currentPage = 'accueil';
+function navigate(page) {
+  document.querySelector('.page.active')?.classList.remove('active');
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+  currentPage = page;
+  window.scrollTo({ top: 0 });
+  setTimeout(triggerReveal, 50);
+}
+
+// ─── REVEAL ANIMATIONS ───
+function triggerReveal() {
+  const page = document.querySelector('.page.active');
+  const els = page.querySelectorAll('.reveal');
+  els.forEach(el => el.classList.remove('visible'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }});
+  }, { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+}
+triggerReveal();
+window.addEventListener('scroll', triggerReveal);
+
+// ─── MOBILE MENU ───
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ─── COUNTER ANIMATION ───
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current) + (current >= target ? suffix : '');
+      if (current >= target) clearInterval(timer);
+    }, 16);
+  });
+}
+setTimeout(animateCounters, 400);
+
+// ─── FORM TUNNEL ───
+let formStep = 1;
+const totalSteps = 3;
+
+function updateStepUI() {
+  for (let i = 1; i <= totalSteps; i++) {
+    const content = document.getElementById('step-' + i);
+    const dot = document.getElementById('dot-' + i);
+    if (content) content.classList.toggle('visible', i === formStep);
+    if (dot) {
+      dot.classList.remove('active', 'done');
+      if (i === formStep) dot.classList.add('active');
+      else if (i < formStep) dot.classList.add('done');
+    }
+  }
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  const progress = document.getElementById('form-progress');
+  if (prev) prev.style.display = formStep > 1 ? 'flex' : 'none';
+  if (next) next.textContent = formStep < totalSteps ? 'Suivant →' : 'Envoyer ma demande ✓';
+  if (progress) progress.textContent = `Étape ${formStep} / ${totalSteps}`;
+}
+
+function nextStep() {
+  if (formStep < totalSteps) {
+    formStep++;
+    updateStepUI();
+  } else {
+    // Submit
+    const nameInput = document.querySelector('#step-1 .form-input');
+    const firstName = nameInput ? nameInput.value || '' : '';
+    const display = document.getElementById('first-name-display');
+    if (display) display.textContent = firstName ? firstName : 'pour votre intérêt';
+    document.getElementById('step-' + formStep).classList.remove('visible');
+    document.getElementById('form-success').classList.add('show');
+    document.getElementById('form-footer').style.display = 'none';
+    document.querySelectorAll('.form-step-dot').forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+  }
+}
+
+function prevStep() {
+  if (formStep > 1) { formStep--; updateStepUI(); }
+}
+
+// ─── DASHBOARD TABS ───
+document.querySelectorAll('.dash-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    tab.closest('.dash-tabs').querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+// ─── SMOOTH HOVER LIFT FOR CARDS ───
+document.addEventListener('mouseover', e => {
+  const card = e.target.closest('.mega-card, .prob-card, .team-card, .article-card');
+});
+</script>
+</body>
+</html>
